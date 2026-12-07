@@ -1,64 +1,64 @@
 # dsh-sidebar-basalt
 
-DSH（DeepSeek Harness）客户端插件：在**右侧栏**内嵌显示本地网页界面，默认指向 basalt serve 控制台 <http://127.0.0.1:8080/>。
+A DeepSeek Harness (DSH) client plugin that embeds a local web page in the **right sidebar**, pointing by default at the Basalt serve console <http://127.0.0.1:8080/>.
 
-![DSH 右侧栏内嵌 Basalt 控制台](./docs/screenshot.png)
+![Basalt serve console embedded in the DSH right sidebar](./docs/screenshot.png)
 
-## 功能
+## Features
 
-- 右侧栏 guide 页出现「**Basalt 面板**」入口卡片，点击即以内嵌 iframe 打开目标页面。
-- 正文带一条小工具栏：
-  - **刷新** —— 重新加载 iframe（本地服务重启后很有用）；
-  - **新窗口** —— 在浏览器新标签页打开同一地址。
-- 页面型 tab（`kind: 'basalt-web'`），每个分栏每类一页；不占用任何资源地址。
+- A “Basalt 面板” (Basalt panel) entry card on the right-sidebar guide page; picking it opens the target page in an embedded iframe.
+- The tab body carries a small toolbar:
+  - **刷新 (Reload)** — reloads the iframe (handy after restarting the local service);
+  - **新窗口 (New window)** — opens the same address in a new browser tab.
+- A page-type tab (`kind: 'basalt-web'`): one page per pane per type; it claims no resource address.
 
-## 安装
+## Install
 
-需要 DSH 的 `plugin_manager`（或手动把本目录加入 profile）：
+Requires DSH's `plugin_manager` (or add this directory to the profile manually):
 
 ```text
-plugin_manager action=install_bundle target=<本目录绝对路径>
+plugin_manager action=install_bundle target=<absolute path to this directory>
 ```
 
-安装后**刷新 Web GUI 页面**，打开任意会话的右侧栏即可看到入口。
+After installing, **refresh the Web GUI** and open the right sidebar of any session to see the entry.
 
-## 修改目标地址
+## Change the target address
 
-编辑 [client.js](./client.js) 顶部的常量：
+Edit the constant at the top of [client.js](./client.js):
 
 ```js
 const TARGET_URL = 'http://127.0.0.1:8080/';
 ```
 
-保存后刷新页面即可（若通过 `link:` 方式安装，改动即时生效于下一次刷新）。
+Save and refresh the page (with a `link:` install, changes take effect on the next refresh).
 
-## 机制
+## How it works
 
-按 `@deepseek-ai/dsh-client-ui-sidebar-right` 的官方两阶段扩展路径实现，不触碰其内部 store：
+Follows the documented two-stage extension path of `@deepseek-ai/dsh-client-ui-sidebar-right`, without touching its internal store:
 
-1. **类型注册**：`ctx.sidebarRightTabs.register(definition)` —— 页面型定义（无 `patterns`，按 kind 打开，记录地址约定为 `sidebar://<kind>`），并附 `guide` entry 使入口出现在 guide 页。
-2. **正文注册**：`ctx.slots.register({ name: 'sidebar.right.pane.tab', key: '@local/dsh-sidebar-basalt' }, WebviewBody)` —— keyed 槽位正文，即工具栏 + iframe 组件。
-3. **标题注册**：`ctx.slots.register({ name: 'sidebar.right.pane.tab.title', key: '@local/dsh-sidebar-basalt' }, TabTitle)` —— tab 标签条绘制 Basalt logo + 标题（不注册则只显示开 tab 时捕获的文本）。guide 入口卡片同理通过 `guide[].icon` 绘制 logo（不传则画占位立方体）。
+1. **Type registration**: `ctx.sidebarRightTabs.register(definition)` — a page-type definition (no `patterns`; opened by kind; the record address convention is `sidebar://<kind>`), with a `guide` entry so the card appears on the guide page. The entry carries `icon`, the Basalt mark, instead of the guide's cube placeholder.
+2. **Body registration**: `ctx.slots.register({ name: 'sidebar.right.pane.tab', key: '@local/dsh-sidebar-basalt' }, WebviewBody)` — the keyed seat body, i.e. the toolbar + iframe component.
+3. **Title registration**: `ctx.slots.register({ name: 'sidebar.right.pane.tab.title', key: '@local/dsh-sidebar-basalt' }, TabTitle)` — the tab chip draws the Basalt mark + label; without a registration the chip shows only the text captured at open time.
 
-Host 侧（`index.js`）为空实现；渲染全部在浏览器模块（`client.js`，经 `window.__ModuleLoader__` 注册）。
+The host side (`index.js`) is empty; all rendering lives in the browser module (`client.js`, registered via `window.__ModuleLoader__`).
 
-## 已知限制
+## Known limitations
 
-- 若目标站点响应头带有 `X-Frame-Options` 或 CSP `frame-ancestors` 且不允许 DSH Web GUI 的来源（`http://127.0.0.1:<端口>`），iframe 会被浏览器拦截；此时可用工具栏「新窗口」按钮，或调整目标服务的响应头。
+- If the target site responds with `X-Frame-Options` or a CSP `frame-ancestors` that does not allow the DSH Web GUI origin (`http://127.0.0.1:<port>`), the browser blocks the iframe; use the toolbar's **New window** button, or adjust the target service's response headers. (The Basalt serve console sends neither, so it frames cleanly.)
 
-## 文件
+## Files
 
-| 文件 | 作用 |
+| File | Purpose |
 |---|---|
-| `package.json` | bundle 清单：`dsh.bundle.patch` + `dsh.client`（web、immediately、inject sidebar-right） |
-| `cordis.patch.yml` | 向 profile 插入 host 侧条目 |
-| `index.js` | host 侧入口（空 `apply`） |
-| `client.js` | 浏览器侧：tab 类型注册、guide entry、iframe 正文 |
-| `icon.svg` | 插件图标 |
-| `docs/DETAIL.md` | 更详细的用法与机制说明 |
-| `docs/screenshot.png` | 右侧栏内嵌效果截图 |
+| `package.json` | bundle manifest: `dsh.bundle.patch` + `dsh.client` (web, immediately, injects sidebar-right) |
+| `cordis.patch.yml` | inserts the host-side entry into the profile |
+| `index.js` | host-side entry (empty `apply`) |
+| `client.js` | browser side: tab type registration, guide entry, iframe body, chip title |
+| `icon.svg` | plugin icon (the official Basalt mark) |
+| `docs/DETAIL.md` | more detailed usage & mechanism notes (Chinese) |
+| `docs/screenshot.png` | right-sidebar screenshot |
 
-## 环境
+## Environment
 
-- DeepSeek Harness（desktop profile），DSH Web GUI。
-- 无第三方运行时依赖；React 来自浏览器模块表。
+- DeepSeek Harness (desktop profile), DSH Web GUI.
+- No third-party runtime dependencies; React comes from the browser module table.
