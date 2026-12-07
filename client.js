@@ -10,7 +10,7 @@
  * A guide entry makes the tab reachable from the guide page.
  */
 window.__ModuleLoader__.load({
-  id: '@local/dsh-sidebar-webview',
+  id: '@local/dsh-sidebar-basalt',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
     /** The embedded page. Edit this constant to point elsewhere. */
     const TARGET_URL = 'http://127.0.0.1:8080/';
     /** Registry identity and the key both seats register under. */
-    const ID = '@local/dsh-sidebar-webview';
+    const ID = '@local/dsh-sidebar-basalt';
     /** Page-type discriminator; openTab names this. */
     const KIND = 'basalt-web';
 
@@ -57,7 +57,7 @@ window.__ModuleLoader__.load({
       const [reloadKey, setReloadKey] = React.useState(0);
       return h('div', {
         style: { display: 'flex', flexDirection: 'column', height: '100%', width: '100%' },
-        'data-dsh-sidebar-webview': 'body',
+        'data-dsh-sidebar-basalt': 'body',
       },
         h('div', { style: toolbarStyle },
           h('span', { style: labelStyle, title: TARGET_URL }, 'Basalt \u00B7 ' + TARGET_URL),
@@ -96,13 +96,13 @@ window.__ModuleLoader__.load({
             title: () => 'Basalt 面板',
             description: () => '在右侧栏内嵌打开 ' + TARGET_URL,
           }],
-        }), 'dsh-sidebar-webview: tab type');
+        }), 'dsh-sidebar-basalt: tab type');
 
         // Stage 2: the body under the keyed seat, same id as the definition.
         ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register(
           { name: 'sidebar.right.pane.tab', key: ID },
           WebviewBody,
-        )), 'dsh-sidebar-webview: body');
+        )), 'dsh-sidebar-basalt: body');
       },
     };
   },

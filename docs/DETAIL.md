@@ -1,4 +1,4 @@
-# dsh-sidebar-webview
+# dsh-sidebar-basalt
 
 在 DSH 右侧栏（right sidebar）内嵌显示本地 basalt serve 控制台 `http://127.0.0.1:8080/` 的客户端插件。
 
@@ -17,7 +17,7 @@
 按 `@deepseek-ai/dsh-client-ui-sidebar-right` 的官方两阶段扩展路径：
 
 - 阶段一：`ctx.sidebarRightTabs.register(definition)` 注册页面型 tab（`kind: 'basalt-web'`，无 `patterns`，按 kind 打开，记录地址为 `sidebar://basalt-web`），并附 guide entry 使其出现在 guide 页。
-- 阶段二：`ctx.slots.register({ name: 'sidebar.right.pane.tab', key: '@local/dsh-sidebar-webview' }, WebviewBody)` 注册 keyed 槽位正文（iframe + 工具栏）。
+- 阶段二：`ctx.slots.register({ name: 'sidebar.right.pane.tab', key: '@local/dsh-sidebar-basalt' }, WebviewBody)` 注册 keyed 槽位正文（iframe + 工具栏）。
 
 ## 已知限制
 

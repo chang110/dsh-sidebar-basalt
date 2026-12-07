@@ -1,4 +1,4 @@
-# dsh-sidebar-webview
+# dsh-sidebar-basalt
 
 DSH（DeepSeek Harness）客户端插件：在**右侧栏**内嵌显示本地网页界面，默认指向 basalt serve 控制台 <http://127.0.0.1:8080/>。
 
@@ -35,7 +35,7 @@ const TARGET_URL = 'http://127.0.0.1:8080/';
 按 `@deepseek-ai/dsh-client-ui-sidebar-right` 的官方两阶段扩展路径实现，不触碰其内部 store：
 
 1. **类型注册**：`ctx.sidebarRightTabs.register(definition)` —— 页面型定义（无 `patterns`，按 kind 打开，记录地址约定为 `sidebar://<kind>`），并附 `guide` entry 使入口出现在 guide 页。
-2. **正文注册**：`ctx.slots.register({ name: 'sidebar.right.pane.tab', key: '@local/dsh-sidebar-webview' }, WebviewBody)` —— keyed 槽位正文，即工具栏 + iframe 组件。
+2. **正文注册**：`ctx.slots.register({ name: 'sidebar.right.pane.tab', key: '@local/dsh-sidebar-basalt' }, WebviewBody)` —— keyed 槽位正文，即工具栏 + iframe 组件。
 
 Host 侧（`index.js`）为空实现；渲染全部在浏览器模块（`client.js`，经 `window.__ModuleLoader__` 注册）。
 
