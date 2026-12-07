@@ -114,14 +114,14 @@ window.__ModuleLoader__.load({
           h('span', { style: labelStyle, title: TARGET_URL }, 'Basalt \u00B7 ' + TARGET_URL),
           h('button', {
             style: buttonStyle,
-            title: '重新加载内嵌页面',
+            title: 'Reload the embedded page',
             onClick: () => setReloadKey(key => key + 1),
-          }, '刷新'),
+          }, 'Reload'),
           h('button', {
             style: buttonStyle,
-            title: '在新窗口打开',
+            title: 'Open in a new window',
             onClick: () => window.open(TARGET_URL, '_blank', 'noopener'),
-          }, '新窗口'),
+          }, 'New window'),
         ),
         h('iframe', {
           key: reloadKey,
@@ -144,8 +144,8 @@ window.__ModuleLoader__.load({
           guide: [{
             id: 'basalt-web',
             order: 50,
-            title: () => 'Basalt 面板',
-            description: () => '在右侧栏内嵌打开 ' + TARGET_URL,
+            title: () => 'Basalt panel',
+            description: () => 'Embeds ' + TARGET_URL + ' in the right sidebar',
             icon: BasaltGlyph,
           }],
         }), 'dsh-sidebar-basalt: tab type');

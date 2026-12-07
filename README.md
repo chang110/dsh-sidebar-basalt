@@ -6,10 +6,10 @@ A DeepSeek Harness (DSH) client plugin that embeds a local web page in the **rig
 
 ## Features
 
-- A “Basalt 面板” (Basalt panel) entry card on the right-sidebar guide page; picking it opens the target page in an embedded iframe.
+- A **Basalt panel** entry card on the right-sidebar guide page; picking it opens the target page in an embedded iframe.
 - The tab body carries a small toolbar:
-  - **刷新 (Reload)** — reloads the iframe (handy after restarting the local service);
-  - **新窗口 (New window)** — opens the same address in a new browser tab.
+  - **Reload** — reloads the iframe (handy after restarting the local service);
+  - **New window** — opens the same address in a new browser tab.
 - A page-type tab (`kind: 'basalt-web'`): one page per pane per type; it claims no resource address.
 
 ## Install
