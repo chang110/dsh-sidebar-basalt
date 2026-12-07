@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-sidebar-webview
+      name: '@local/dsh-sidebar-webview'

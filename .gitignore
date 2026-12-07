@@ -1,0 +1,4 @@
+# 本地验证/临时产物
+.state/
+.tmp-run/
+node_modules/
