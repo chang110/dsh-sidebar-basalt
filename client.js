@@ -55,6 +55,24 @@ window.__ModuleLoader__.load({
       );
     }
 
+    /**
+     * The chip title: the mark before the label, mirroring how the shipped
+     * guide draws its own chip (GuideTitle). Registered under the keyed
+     * `sidebar.right.pane.tab.title` seat; without it the chip shows only the
+     * text captured at open time.
+     */
+    function TabTitle({ useTabInfo }) {
+      const { tab } = useTabInfo();
+      return h('span', {
+        style: { display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 },
+      },
+        h(BasaltGlyph, { size: 14 }),
+        h('span', {
+          style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+        }, tab.title),
+      );
+    }
+
     const toolbarStyle = {
       display: 'flex',
       alignItems: 'center',
@@ -137,6 +155,13 @@ window.__ModuleLoader__.load({
           { name: 'sidebar.right.pane.tab', key: ID },
           WebviewBody,
         )), 'dsh-sidebar-basalt: body');
+
+        // Stage 2b: the chip title under its keyed seat, same id; the chip then
+        // draws the mark + label instead of the bare captured text.
+        ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register(
+          { name: 'sidebar.right.pane.tab.title', key: ID },
+          TabTitle,
+        )), 'dsh-sidebar-basalt: title');
       },
     };
   },

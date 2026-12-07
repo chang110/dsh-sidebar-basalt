@@ -18,6 +18,7 @@
 
 - 阶段一：`ctx.sidebarRightTabs.register(definition)` 注册页面型 tab（`kind: 'basalt-web'`，无 `patterns`，按 kind 打开，记录地址为 `sidebar://basalt-web`），并附 guide entry 使其出现在 guide 页。
 - 阶段二：`ctx.slots.register({ name: 'sidebar.right.pane.tab', key: '@local/dsh-sidebar-basalt' }, WebviewBody)` 注册 keyed 槽位正文（iframe + 工具栏）。
+- 阶段二 b：`ctx.slots.register({ name: 'sidebar.right.pane.tab.title', key: '@local/dsh-sidebar-basalt' }, TabTitle)` 注册 tab 标签条标题（Basalt logo + 文本）；guide 入口卡片图标走 `guide[].icon`。不注册时标签条只显示捕获文本、入口卡片画占位立方体。
 
 ## 已知限制
 

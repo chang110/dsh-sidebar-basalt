@@ -36,6 +36,7 @@ const TARGET_URL = 'http://127.0.0.1:8080/';
 
 1. **类型注册**：`ctx.sidebarRightTabs.register(definition)` —— 页面型定义（无 `patterns`，按 kind 打开，记录地址约定为 `sidebar://<kind>`），并附 `guide` entry 使入口出现在 guide 页。
 2. **正文注册**：`ctx.slots.register({ name: 'sidebar.right.pane.tab', key: '@local/dsh-sidebar-basalt' }, WebviewBody)` —— keyed 槽位正文，即工具栏 + iframe 组件。
+3. **标题注册**：`ctx.slots.register({ name: 'sidebar.right.pane.tab.title', key: '@local/dsh-sidebar-basalt' }, TabTitle)` —— tab 标签条绘制 Basalt logo + 标题（不注册则只显示开 tab 时捕获的文本）。guide 入口卡片同理通过 `guide[].icon` 绘制 logo（不传则画占位立方体）。
 
 Host 侧（`index.js`）为空实现；渲染全部在浏览器模块（`client.js`，经 `window.__ModuleLoader__` 注册）。
 
