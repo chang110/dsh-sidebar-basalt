@@ -2,6 +2,8 @@
 
 DSH（DeepSeek Harness）客户端插件：在**右侧栏**内嵌显示本地网页界面，默认指向 basalt serve 控制台 <http://127.0.0.1:8080/>。
 
+![DSH 右侧栏内嵌 Basalt 控制台](./docs/screenshot.png)
+
 ## 功能
 
 - 右侧栏 guide 页出现「**Basalt 面板**」入口卡片，点击即以内嵌 iframe 打开目标页面。
@@ -54,6 +56,7 @@ Host 侧（`index.js`）为空实现；渲染全部在浏览器模块（`client.
 | `client.js` | 浏览器侧：tab 类型注册、guide entry、iframe 正文 |
 | `icon.svg` | 插件图标 |
 | `docs/DETAIL.md` | 更详细的用法与机制说明 |
+| `docs/screenshot.png` | 右侧栏内嵌效果截图 |
 
 ## 环境
 
