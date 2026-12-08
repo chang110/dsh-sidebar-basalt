@@ -103,9 +103,130 @@ window.__ModuleLoader__.load({
       cursor: 'pointer',
     };
 
-    /** The tab body: a small toolbar over a full-bleed iframe. */
+    /** How often an unreachable target is re-probed, in ms. */
+    const RETRY_MS = 4000;
+
+    /**
+     * Probe the target once.
+     *
+     * `no-cors` keeps this a simple opaque request: it settles as soon as any
+     * HTTP response arrives, whatever its status or headers, and rejects only
+     * when nothing is listening (connection refused, DNS failure, CSP block).
+     * That is exactly the distinction the panel needs — a reachable console is
+     * then handed to the iframe, which may still refuse to be framed.
+     * @returns resolves when the target answered, rejects when it did not.
+     */
+    function probeTarget() {
+      return fetch(TARGET_URL, { mode: 'no-cors', cache: 'no-store' });
+    }
+
+    const noticeWrapStyle = {
+      flex: '1 1 auto',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 24,
+      overflow: 'auto',
+    };
+    const noticeCardStyle = {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: 10,
+      maxWidth: 360,
+      textAlign: 'center',
+    };
+    const noticeTitleStyle = {
+      margin: 0,
+      fontSize: 14,
+      fontWeight: 600,
+      lineHeight: '20px',
+    };
+    const noticeTextStyle = {
+      margin: 0,
+      fontSize: 12,
+      lineHeight: '18px',
+      opacity: 0.75,
+    };
+    const noticeHintStyle = {
+      margin: 0,
+      fontSize: 11,
+      lineHeight: '16px',
+      opacity: 0.5,
+    };
+    const codeStyle = {
+      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+      fontSize: 11,
+      padding: '1px 4px',
+      borderRadius: 3,
+      background: 'rgba(128, 128, 128, 0.18)',
+    };
+
+    /**
+     * The stand-in shown while the target does not answer: what is missing, how
+     * to start it, and that the panel keeps watching on its own.
+     * @param props.onRetry - probe immediately.
+     * @param props.onOpenAnyway - draw the iframe regardless of the probe.
+     */
+    function UnreachableNotice({ onRetry, onOpenAnyway }) {
+      return h('div', { style: noticeWrapStyle, 'data-dsh-sidebar-basalt': 'unreachable' },
+        h('div', { style: noticeCardStyle },
+          h(BasaltGlyph, { size: 44 }),
+          h('h3', { style: noticeTitleStyle }, 'Basalt console is not running'),
+          h('p', { style: noticeTextStyle },
+            'Nothing is answering at ',
+            h('code', { style: codeStyle }, TARGET_URL),
+            '. Start the Basalt serve console and this panel opens by itself.',
+          ),
+          h('div', { style: { display: 'flex', gap: 8 } },
+            h('button', {
+              style: buttonStyle,
+              onClick: onRetry,
+            }, 'Check again'),
+            h('button', {
+              style: buttonStyle,
+              onClick: onOpenAnyway,
+              title: 'Show the page anyway (for example when only the probe is blocked)',
+            }, 'Open anyway'),
+          ),
+          h('p', { style: noticeHintStyle },
+            'Retrying automatically every ' + Math.round(RETRY_MS / 1000) + ' s.'),
+        ),
+      );
+    }
+
+    /**
+     * The tab body: a small toolbar over a full-bleed iframe, with a friendly
+     * placeholder instead of a blank pane when the target is not running.
+     *
+     * State machine: `checking` → `ready` (iframe) or `down` (notice, re-probed
+     * every RETRY_MS until the target answers). `Open anyway` pins the iframe
+     * regardless, so a blocked probe never strands a page that would frame.
+     */
     function WebviewBody() {
       const [reloadKey, setReloadKey] = React.useState(0);
+      const [status, setStatus] = React.useState('checking');
+      const [forced, setForced] = React.useState(false);
+
+      // One probe per load attempt; a newer attempt cancels the older result.
+      React.useEffect(() => {
+        let cancelled = false;
+        setStatus('checking');
+        probeTarget().then(
+          () => { if (!cancelled) setStatus('ready'); },
+          () => { if (!cancelled) setStatus('down'); },
+        );
+        return () => { cancelled = true; };
+      }, [reloadKey]);
+
+      // Keep watching while the target is down, so starting it reopens the page.
+      React.useEffect(() => {
+        if (status !== 'down') return undefined;
+        const timer = setTimeout(() => setReloadKey(key => key + 1), RETRY_MS);
+        return () => clearTimeout(timer);
+      }, [status, reloadKey]);
+
+      const showFrame = forced || status === 'ready';
       return h('div', {
         style: { display: 'flex', flexDirection: 'column', height: '100%', width: '100%' },
         'data-dsh-sidebar-basalt': 'body',
@@ -115,7 +236,7 @@ window.__ModuleLoader__.load({
           h('button', {
             style: buttonStyle,
             title: 'Reload the embedded page',
-            onClick: () => setReloadKey(key => key + 1),
+            onClick: () => { setForced(false); setReloadKey(key => key + 1); },
           }, 'Reload'),
           h('button', {
             style: buttonStyle,
@@ -123,12 +244,20 @@ window.__ModuleLoader__.load({
             onClick: () => window.open(TARGET_URL, '_blank', 'noopener'),
           }, 'New window'),
         ),
-        h('iframe', {
-          key: reloadKey,
-          src: TARGET_URL,
-          title: 'Basalt',
-          style: { flex: '1 1 auto', width: '100%', border: 'none', display: 'block' },
-        }),
+        showFrame
+          ? h('iframe', {
+            key: reloadKey,
+            src: TARGET_URL,
+            title: 'Basalt',
+            style: { flex: '1 1 auto', width: '100%', border: 'none', display: 'block' },
+          })
+          : status === 'checking'
+            ? h('div', { style: noticeWrapStyle, 'data-dsh-sidebar-basalt': 'checking' },
+              h('span', { style: noticeHintStyle }, 'Connecting to ' + TARGET_URL + ' …'))
+            : h(UnreachableNotice, {
+              onRetry: () => setReloadKey(key => key + 1),
+              onOpenAnyway: () => setForced(true),
+            }),
       );
     }
 

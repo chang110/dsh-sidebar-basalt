@@ -11,6 +11,13 @@ A DeepSeek Harness (DSH) client plugin that embeds a local web page in the **rig
   - **Reload** — reloads the iframe (handy after restarting the local service);
   - **New window** — opens the same address in a new browser tab.
 - A page-type tab (`kind: 'basalt-web'`): one page per pane per type; it claims no resource address.
+- When nothing answers at the target, the tab shows a friendly notice instead of a blank pane — see [When the console is not running](#when-the-console-is-not-running).
+
+## When the console is not running
+
+The panel probes the target (a `no-cors` request, so any HTTP answer counts as reachable) before drawing the iframe. If the probe is refused, the tab draws a notice with the missing address, a **Check again** button and an **Open anyway** escape hatch, and re-probes every 4 seconds — start the Basalt serve console and the page opens by itself, no manual refresh.
+
+**Open anyway** covers the case where only the probe is blocked (for example a CSP that forbids `connect-src` to the console) while the page itself would still frame.
 
 ## Install
 
