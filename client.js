@@ -8,6 +8,10 @@
  *      page types are opened by kind, recorded under `sidebar://<kind>`),
  *   2. the body into the keyed `sidebar.right.pane.tab` seat under the same id.
  * A guide entry makes the tab reachable from the guide page.
+ *
+ * A third stage follows the on-screen session through ctx.sidebarRight: once
+ * the panel exists anywhere, every session the user switches to gets it
+ * opened too, until the user closes it.
  */
 window.__ModuleLoader__.load({
   id: '@local/dsh-sidebar-basalt',
@@ -262,7 +266,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'sidebarRightTabs'],
+      inject: ['slots', 'sidebarRightTabs', 'sidebarRight'],
       apply(ctx) {
         // Stage 1: what the tab type IS — a page type with a guide entry so it
         // is reachable from the guide page (picking the entry opens the kind).
@@ -291,6 +295,88 @@ window.__ModuleLoader__.load({
           { name: 'sidebar.right.pane.tab.title', key: ID },
           TabTitle,
         )), 'dsh-sidebar-basalt: title');
+
+        // Stage 3: cross-session persistence. Right-sidebar tabs live in each
+        // session's own layout, so a panel opened once would otherwise be
+        // missing from every other session. Once the panel exists somewhere —
+        // opened from the guide entry, or restored from a saved layout — keep
+        // opening it in each session the user switches to, until the user
+        // closes it (a close disarms the following; reopening re-arms it).
+        //
+        // The type deliberately does NOT set `keepMounted`: a retained body
+        // would keep a hidden iframe — and with it a live connection to the
+        // console — in every visited session. As it stands only the
+        // on-screen session draws one; returning to a session restores its
+        // tab from the persisted layout and reloads the page.
+        ctx.effect(() => {
+          const sidebar = ctx.sidebarRight;
+          let armed = sidebar.openTabs.getSnapshot().some(tab => tab.kind === KIND);
+          let chasing;
+          let timer;
+          let delay;
+
+          const stop = () => {
+            chasing = undefined;
+            if (timer !== undefined) { clearTimeout(timer); timer = undefined; }
+          };
+
+          const hasPanel = sessionId => sidebar.openTabs.getSnapshot()
+            .some(tab => tab.sessionId === sessionId && tab.kind === KIND);
+
+          // One retry tick. Opening is attempted only while the column is
+          // expanded: the store reveals the column on every docked open, so
+          // opening into a collapsed one would override a collapse the user
+          // made in this very session. "Not expanded yet" and "surface not
+          // minted yet" are the same observable false, so both simply wait,
+          // with backoff up to 5 s.
+          const tick = () => {
+            timer = undefined;
+            const sessionId = sidebar.mounted.getSnapshot();
+            if (sessionId === undefined || sessionId !== chasing || !armed || hasPanel(sessionId)) {
+              stop();
+              return;
+            }
+            if (sidebar.isExpanded()) {
+              try {
+                sidebar.openTab(KIND);
+                stop();
+                return;
+              } catch {
+                // The surface is not adopted yet; fall through to the retry.
+              }
+            }
+            delay = Math.min(delay * 2, 5000);
+            timer = setTimeout(tick, delay);
+          };
+
+          const chase = sessionId => {
+            stop();
+            chasing = sessionId;
+            delay = 150;
+            timer = setTimeout(tick, delay);
+          };
+
+          // The listener signature is not contractual here: read the snapshot
+          // inside the callback so it works whether or not the value is passed.
+          const offMounted = sidebar.mounted.subscribe(() => {
+            const sessionId = sidebar.mounted.getSnapshot();
+            if (sessionId !== undefined) chase(sessionId);
+          });
+          // A panel anywhere — restored or freshly opened — re-arms.
+          const offTabs = sidebar.openTabs.subscribe(() => {
+            if (sidebar.openTabs.getSnapshot().some(tab => tab.kind === KIND)) armed = true;
+          });
+          // Every user close path (chip, context menu, ctx.sidebarRight.close)
+          // runs through the close handler; a close means "not wanted any
+          // more", which disarms the following.
+          const offClose = sidebar.registerCloseHandler(KIND, () => { armed = false; stop(); });
+
+          // The on-screen session may already be set when the plugin loads.
+          const initial = sidebar.mounted.getSnapshot();
+          if (initial !== undefined) chase(initial);
+
+          return () => { stop(); offMounted(); offTabs(); offClose(); };
+        }, 'dsh-sidebar-basalt: cross-session persistence');
       },
     };
   },
