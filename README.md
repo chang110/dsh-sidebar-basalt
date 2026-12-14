@@ -7,9 +7,7 @@ A DeepSeek Harness (DSH) client plugin that embeds a local web page in the **rig
 ## Features
 
 - A **Basalt panel** entry card on the right-sidebar guide page; picking it opens the target page in an embedded iframe.
-- The tab body carries a small toolbar:
-  - **Reload** — reloads the iframe (handy after restarting the local service);
-  - **New window** — opens the same address in a new browser tab.
+- The panel is a full-bleed iframe — no toolbar, no address bar; the page owns the whole pane. To reload it, close and reopen the panel tab.
 - A page-type tab (`kind: 'basalt-web'`): one page per pane per type; it claims no resource address.
 - **Stays across sessions**: once the panel is open (or restored from a saved layout), switching sessions keeps opening it in each session you move to — until you close it, which stops the following; opening it again resumes it. See [Following you across sessions](#following-you-across-sessions).
 - When nothing answers at the target, the tab shows a friendly notice instead of a blank pane — see [When the console is not running](#when-the-console-is-not-running).
@@ -65,7 +63,7 @@ The host side (`index.js`) is empty; all rendering lives in the browser module (
 
 ## Known limitations
 
-- If the target site responds with `X-Frame-Options` or a CSP `frame-ancestors` that does not allow the DSH Web GUI origin (`http://127.0.0.1:<port>`), the browser blocks the iframe; use the toolbar's **New window** button, or adjust the target service's response headers. (The Basalt serve console sends neither, so it frames cleanly.)
+- If the target site responds with `X-Frame-Options` or a CSP `frame-ancestors` that does not allow the DSH Web GUI origin (`http://127.0.0.1:<port>`), the browser blocks the iframe; open the address directly in a browser tab, or adjust the target service's response headers. (The Basalt serve console sends neither, so it frames cleanly.)
 
 ## Files
 

@@ -77,16 +77,6 @@ window.__ModuleLoader__.load({
       );
     }
 
-    const toolbarStyle = {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 6,
-      padding: '4px 8px',
-      borderBottom: '1px solid rgba(128, 128, 128, 0.25)',
-      fontSize: 12,
-      lineHeight: '20px',
-      flex: '0 0 auto',
-    };
     const buttonStyle = {
       flex: '0 0 auto',
       padding: '1px 8px',
@@ -192,8 +182,8 @@ window.__ModuleLoader__.load({
     }
 
     /**
-     * The tab body: a small toolbar over a full-bleed iframe, with a friendly
-     * placeholder instead of a blank pane when the target is not running.
+     * The tab body: a full-bleed iframe, with a friendly placeholder instead
+     * of a blank pane when the target is not running.
      *
      * State machine: `checking` → `ready` (iframe) or `down` (notice, re-probed
      * every RETRY_MS until the target answers). `Open anyway` pins the iframe
@@ -227,18 +217,6 @@ window.__ModuleLoader__.load({
         style: { display: 'flex', flexDirection: 'column', height: '100%', width: '100%' },
         'data-dsh-sidebar-basalt': 'body',
       },
-        h('div', { style: toolbarStyle },
-          h('button', {
-            style: buttonStyle,
-            title: 'Reload the embedded page',
-            onClick: () => { setForced(false); setReloadKey(key => key + 1); },
-          }, 'Reload'),
-          h('button', {
-            style: buttonStyle,
-            title: 'Open in a new window',
-            onClick: () => window.open(TARGET_URL, '_blank', 'noopener'),
-          }, 'New window'),
-        ),
         showFrame
           ? h('iframe', {
             key: reloadKey,
