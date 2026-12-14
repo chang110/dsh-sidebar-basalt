@@ -87,14 +87,6 @@ window.__ModuleLoader__.load({
       lineHeight: '20px',
       flex: '0 0 auto',
     };
-    const labelStyle = {
-      flex: 1,
-      minWidth: 0,
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-      opacity: 0.75,
-    };
     const buttonStyle = {
       flex: '0 0 auto',
       padding: '1px 8px',
@@ -236,7 +228,6 @@ window.__ModuleLoader__.load({
         'data-dsh-sidebar-basalt': 'body',
       },
         h('div', { style: toolbarStyle },
-          h('span', { style: labelStyle, title: TARGET_URL }, 'Basalt \u00B7 ' + TARGET_URL),
           h('button', {
             style: buttonStyle,
             title: 'Reload the embedded page',
